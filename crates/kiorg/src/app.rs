@@ -345,6 +345,8 @@ impl Kiorg {
             picker: None,
         };
 
+        crate::ui::preview::mesh::init_wgpu(cc);
+
         app.refresh_entries();
         Ok(app)
     }
