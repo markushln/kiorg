@@ -1,6 +1,6 @@
 [package]
 name = "kiorg"
-version = "1.7.0"
+version = "1.7.1"
 edition = "2024"
 rust-version = "1.97.1"
 authors = ["houqp"]
@@ -75,9 +75,9 @@ semver = "1.0"
 # code highlight
 yazi-prebuilt = { version = "0.1.0" }
 syntect = { version = "5", default-features = false, features = [
-    "parsing",
-    "plist-load",
-    "regex-onig",
+  "parsing",
+  "plist-load",
+  "regex-onig",
 ] }
 
 # tar handling
@@ -110,10 +110,21 @@ truck-meshalgo = { version = "0.4", default-features = false, features = ["tesse
 egui_term = { git = "https://github.com/houqp/egui_term.git", rev = "c662ba0df76684cf15a15276be90d33c9efa348a" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2 = "0.6.5"
-objc2-app-kit = { version = "0.3.2", features = ["NSWorkspace", "NSRunningApplication"] }
-objc2-foundation = { version = "0.3.2", features = ["NSURL", "NSString", "NSArray", "NSFileManager"] }
-pdfium-bind = { path = "../pdfium-bind", features = ["static"] }
+objc2 = "0.5.2"
+objc2-app-kit = { version = "0.2.2", features = [
+  "NSWorkspace",
+  "NSRunningApplication",
+] }
+objc2-foundation = { version = "0.2.2", features = [
+  "NSURL",
+  "NSString",
+  "NSArray",
+  "NSFileManager",
+] }
+objc2-uniform-type-identifiers = { version = "0.2.2", features = ["UTType"] }
+pdfium-bind = { path = "../pdfium-bind", default-features = false, features = [
+  "static",
+] }
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 # we don't have static pdfium build for windows and linux yet, embed dynamic lib to workaround
@@ -121,8 +132,8 @@ pdfium-bind = { path = "../pdfium-bind", features = ["libloading"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-sys = { version = "0.61.2", features = [
-    "Win32_Foundation",
-    "Win32_Storage_FileSystem",
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
 ] }
 
 [[bench]]
