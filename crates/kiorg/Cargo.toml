@@ -1,6 +1,6 @@
 [package]
 name = "kiorg"
-version = "1.7.1"
+version = "1.7.2"
 edition = "2024"
 rust-version = "1.97.1"
 authors = ["houqp"]
@@ -54,16 +54,16 @@ uuid = { version = "1.0", features = ["v4", "serde"] }
 regex = "1"
 snafu = "0.9"
 zip = { version = "9", default-features = false, features = [
-    "aes-crypto",
-    "bzip2",
-    "deflate64",
-    "deflate",
-    "ppmd",
-    "time",
-    "zstd",
-    # disable lzma and xz to avoid dynamic linking to system liblzma
-    # "lzma",
-    # "xz",
+  "aes-crypto",
+  "bzip2",
+  "deflate64",
+  "deflate",
+  "ppmd",
+  "time",
+  "zstd",
+  # disable lzma and xz to avoid dynamic linking to system liblzma
+  # "lzma",
+  # "xz",
 ] }
 
 self_update = { version = "1.3", features = ["rustls"] }
@@ -104,7 +104,9 @@ bytemuck = { version = "1", features = ["derive"] }
 glam = "0.31"
 lib3mf-core = "0.4"
 truck-stepio = "0.3"
-truck-meshalgo = { version = "0.4", default-features = false, features = ["tessellation"] }
+truck-meshalgo = { version = "0.4", default-features = false, features = [
+  "tessellation",
+] }
 
 [target.'cfg(not(target_os = "windows"))'.dependencies]
 egui_term = { git = "https://github.com/houqp/egui_term.git", rev = "c662ba0df76684cf15a15276be90d33c9efa348a" }
@@ -152,8 +154,8 @@ egui_kittest = { version = "0.34", features = ["eframe"] }
 kiorg = { path = ".", features = ["testing"] }
 truck-modeling = "0.6"
 windows-sys = { version = "0.61.2", features = [
-    "Win32_Foundation",
-    "Win32_Storage_FileSystem",
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
 ] }
 
 [package.metadata.bundle]
