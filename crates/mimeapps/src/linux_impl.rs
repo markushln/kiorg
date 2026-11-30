@@ -336,7 +336,6 @@ fn process_added_associations(
         if results.iter().any(|r| r.name == desktop_name) {
             continue;
         }
-
         if let Some(desktop_path) = find_desktop_file(&desktop_name)
             && let Some(mut app_info) = parse_desktop_file(&desktop_path)
         {
