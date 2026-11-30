@@ -107,7 +107,7 @@ impl PdfMeta {
 
     #[inline]
     pub fn page_input_id(&self) -> egui::Id {
-        egui::Id::new(format!("pdf_page_input_{}", &self.file_id))
+        egui::Id::new(format!("pdf_page_input_{}", self.file_id))
     }
 }
 
