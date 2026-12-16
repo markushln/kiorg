@@ -254,14 +254,11 @@ fn handle_shortcut_action(app: &mut Kiorg, ctx: &egui::Context, action: &Shortcu
                 .current_tab_ref()
                 .selected_entry()
                 .map(|e| e.meta.path.clone());
-            match selected {
-                Some(path) => {
-                    if let Err(error) = crate::editor::open_in_editor(&path) {
-                        tracing::error!(err = ?error, "error starting editor");
-                        app.notify_error(error);
-                    }
-                }
-                None => {}
+            if let Some(path) = selected
+                && let Err(error) = crate::editor::open_in_editor(&path)
+            {
+                tracing::error!(err = ?error, "error starting editor");
+                app.notify_error(error);
             }
         }
         ShortcutAction::PageUp => app.move_selection_by_page(-1),
