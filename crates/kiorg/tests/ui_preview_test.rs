@@ -2,7 +2,7 @@
 mod ui_test_helpers;
 
 use egui::Key;
-use kiorg::models::preview_content::PreviewContent;
+use kiorg::models::preview_content::{PreviewContent, metadata};
 use tempfile::tempdir;
 use ui_test_helpers::{
     create_harness, create_test_3mf, create_test_image, create_test_pdf, create_test_step,
@@ -30,7 +30,7 @@ fn test_text_file_preview() {
 
     wait_for_condition(|| {
         match harness.state().preview_content.as_ref() {
-            Some(PreviewContent::Text(_)) | Some(PreviewContent::HighlightedCode { .. }) => true, // Text preview loaded
+            Some(PreviewContent::Text(_)) | Some(PreviewContent::HighlightedCode(_)) => true, // Text preview loaded
             _ => {
                 harness.step(); // Continue stepping until the text preview loads
                 false
@@ -46,12 +46,9 @@ fn test_text_file_preview() {
                 "Preview content should contain the text file content"
             );
         }
-        Some(PreviewContent::HighlightedCode {
-            content,
-            language: _,
-        }) => {
+        Some(PreviewContent::HighlightedCode(code)) => {
             assert!(
-                content.contains("This is a test text file content"),
+                code.text.contains("This is a test text file content"),
                 "Preview content should contain the text file content"
             );
         }
@@ -60,6 +57,20 @@ fn test_text_file_preview() {
         }
         None => panic!("Preview content should not be None"),
     }
+}
+
+#[test]
+fn refresh_empty_directory_clears_previous_preview() {
+    let root = tempdir().unwrap();
+    let path = root.path().join("only.txt");
+    std::fs::write(&path, "previous selection").unwrap();
+    let mut harness = create_harness(&root);
+    harness.step();
+    assert!(harness.state().preview_content.is_some());
+    std::fs::remove_file(path).unwrap();
+    harness.state_mut().refresh_entries();
+    harness.step();
+    assert!(harness.state().preview_content.is_none());
 }
 
 /// Test for text preview of binary files
@@ -188,6 +199,38 @@ fn test_image_preview() {
             panic!("Preview content should be Image variant, got {other:?}");
         }
         None => panic!("Preview content should not be None"),
+    }
+}
+
+/// Test for HEIC preview through the heifer decoder registered with the `image` crate
+#[test]
+fn test_heic_preview() {
+    heifer::image_crate::register_image_decoder_hooks();
+    let temp_dir = tempdir().unwrap();
+
+    let file = std::fs::File::create(temp_dir.path().join("test.HEIC")).unwrap();
+    image::DynamicImage::new_rgb8(64, 48)
+        .write_with_encoder(heifer::image_crate::HeifEncoder::new(file))
+        .unwrap();
+
+    let mut harness = create_harness(&temp_dir);
+    harness.key_press(Key::J);
+    harness.step();
+
+    wait_for_condition(|| {
+        harness.step();
+        matches!(
+            harness.state().preview_content.as_ref(),
+            Some(PreviewContent::Image(_))
+        )
+    });
+
+    match &harness.state().preview_content {
+        Some(PreviewContent::Image(image_meta)) => assert_eq!(
+            image_meta.metadata.get(metadata::IMG_DIMENSIONS),
+            Some(&"64x48 pixels".to_string())
+        ),
+        other => panic!("Preview content should be Image variant, got {other:?}"),
     }
 }
 

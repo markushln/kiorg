@@ -1,6 +1,6 @@
 [package]
 name = "kiorg"
-version = "1.7.0"
+version = "1.7.2"
 edition = "2024"
 rust-version = "1.97.1"
 authors = ["houqp"]
@@ -14,6 +14,10 @@ categories = ["filesystem", "gui", "command-line-utilities"]
 debug = []
 testing = []
 snapshot = ["egui_kittest/snapshot", "egui_kittest/wgpu"]
+# Loaded by `cargo clippy --all-features`. Skips the fontconfig pkg-config
+# probe so the Linux lint job does not need libfontconfig1-dev. Release and
+# test builds leave this off and link libfontconfig.
+fontconfig-dlopen = ["font-kit/source-fontconfig-dlopen"]
 
 [lib]
 name = "kiorg"
@@ -26,6 +30,8 @@ path = "src/main.rs"
 [dependencies]
 kiorg_plugin = { path = "../kiorg_plugin" }
 mimeapps = { path = "../mimeapps" }
+
+shlex = "2"
 
 eframe = { version = "0.34", features = ["wgpu"] }
 egui = { version = "0.34", features = ["rayon", "color-hex"] }
@@ -40,7 +46,7 @@ dirs = "7"
 open = "5"
 clap = { version = "4.6.10", features = ["derive", "env"] }
 notify = "9"
-egui_extras = { version = "0.34", features = ["all_loaders", "syntect"] }
+egui_extras = { version = "0.34", features = ["all_loaders"] }
 
 rkyv = { version = "0.8.18", features = ["bytecheck", "std"] }
 bytecheck = "0.8.3"
@@ -75,6 +81,7 @@ semver = "1.0"
 # code highlight
 yazi-prebuilt = { version = "0.1.0" }
 syntect = { version = "5", default-features = false, features = [
+    "default-themes",
     "parsing",
     "plist-load",
     "regex-onig",
@@ -90,6 +97,7 @@ bzip2 = "0.6"
 image = { version = "0" }
 image-extras = { git = "https://github.com/image-rs/image-extras.git", rev = "5bd13ba53dc17e0e24af991cca849161427f863a" }
 kamadak-exif = "0"
+heifer = { version = "1.6", default-features = false, features = ["heic", "avif", "image"] }
 
 # video handling
 ffmpeg-sidecar = { workspace = true }
@@ -138,6 +146,7 @@ path = "benches/top_banner_bench.rs"
 [dev-dependencies]
 criterion = "0.8"
 egui_kittest = { version = "0.34", features = ["eframe"] }
+heifer = { version = "1.6", default-features = false, features = ["encoder"] }
 kiorg = { path = ".", features = ["testing"] }
 truck-modeling = "0.6"
 windows-sys = { version = "0.61.2", features = [

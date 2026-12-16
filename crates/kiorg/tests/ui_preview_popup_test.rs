@@ -9,6 +9,7 @@ use tempfile::tempdir;
 use ui_test_helpers::{
     TestHarness, create_harness, create_test_epub, create_test_image,
     create_test_pdf_with_page_sizes, shift_modifiers, wait_for_condition,
+    wait_for_condition_with_timeout,
 };
 
 /// Test that the image preview popup can be opened with the Shift+K shortcut
@@ -84,15 +85,21 @@ fn test_pdf_preview_popup_error_handling() {
         "PDF viewer popup should be opened to display the error"
     );
 
-    let success = wait_for_condition(|| {
-        harness.step();
-        // Verify the error message is displayed in the preview content
-        if let Some(PreviewContent::Text(text)) = harness.state().preview_content.as_ref() {
-            text.contains("File not in PDF format or corrupted")
-        } else {
-            false
-        }
-    });
+    // Invalid PDFs fail on a background thread. The default one second budget can
+    // expire before that result is applied, so keep the same three second floor
+    // used by the other PDF preview loads.
+    let success = wait_for_condition_with_timeout(
+        || {
+            harness.step();
+            // Verify the error message is displayed in the preview content
+            if let Some(PreviewContent::Text(text)) = harness.state().preview_content.as_ref() {
+                text.contains("File not in PDF format or corrupted")
+            } else {
+                false
+            }
+        },
+        std::time::Duration::from_secs(3),
+    );
     if !success {
         panic!(
             "Preview content should be Text with error message, but got: {:?}",
@@ -203,10 +210,15 @@ fn test_pdf_preview_zoom_preserved_across_pages() {
     let mut harness = create_harness(&temp_dir);
     harness.key_press_modifiers(shift_modifiers(), Key::K);
 
-    let opened = wait_for_condition(|| {
-        harness.step();
-        displayed_pdf_zoom(&harness).is_some()
-    });
+    // The page is rendered on a background thread, and the default one second budget is close to
+    // a full render even on an idle machine, so a loaded one shows the popup still loading.
+    let opened = wait_for_condition_with_timeout(
+        || {
+            harness.step();
+            displayed_pdf_zoom(&harness).is_some()
+        },
+        std::time::Duration::from_secs(10),
+    );
     assert!(
         opened,
         "PDF popup should paint the first page, popup={:?}",
